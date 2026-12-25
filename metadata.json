@@ -1,0 +1,6 @@
+{
+  "name": "We Need War",
+  "description": "GUERRA! — Strategic 52-card survival game with suit-pair memory phase, FIFO hidden arsenals, ritual warfare, suit-bonus scoring, and elimination rankings.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

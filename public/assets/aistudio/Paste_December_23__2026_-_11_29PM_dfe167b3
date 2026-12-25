@@ -1,0 +1,998 @@
+we need war
+
+```
+Perfeito. Agora fechámos também a hierarquia das cartas:
+
+- **Ás:** valor absoluto mais elevado.
+- **7:** segundo valor absoluto, abaixo apenas do Ás.
+- **J = 11, Q = 12, K = 13.**
+- O bónus de família é de **+8 pontos**, mas nunca ultrapassa a autoridade do Ás ou do 7.
+
+E sim: já temos material suficiente para construir o super-prompt. Vou preservar as regras que consolidámos, distinguir as decisões definitivas das situações que ainda precisam de validação e orientar o agente para construir um jogo funcional, não apenas uma demonstração visual de cartas.
+
+Abaixo está o documento para entregares ao teu agente.
+
+# SUPER PROMPT — GUERRA!
+
+## Desenvolvimento de um jogo de cartas estratégico de sobrevivência
+
+Quero que desenvolvas um jogo de cartas chamado **GUERRA!**. Não quero apenas uma representação digital de um jogo de cartas tradicional. Quero um jogo completo, funcional, estratégico, com regras próprias, gestão rigorosa dos arsenais, mecânicas de memória, informação oculta, confrontos e sobrevivência.
+
+A tua responsabilidade é transformar as regras abaixo num sistema de jogo sólido, coerente e tecnicamente bem implementado.
+
+**A prioridade absoluta é a lógica do jogo.** A interface, as animações e o aspecto visual devem servir essa lógica, nunca substituí-la.
+
+Não inventes regras para preencher lacunas. Não alteres mecânicas porque consideras que outra solução seria mais conveniente. Quando encontrares uma ambiguidade real, identifica-a, explica o impacto e propõe uma solução para validação.
+
+---
+
+# 1. Conceito e estrutura geral
+
+GUERRA! é um jogo de cartas competitivo de sobrevivência.
+
+Os jogadores começam com uma fase de conquista de cartas, baseada em memória, observação e identificação de famílias. As cartas conquistadas formam o arsenal individual de cada jogador.
+
+Depois começa a segunda fase: **GUERRA!**
+
+Nesta fase, os jogadores utilizam os seus arsenais para disputar confrontos. Ganhar uma ronda permite conquistar cartas dos adversários. Perder cartas significa aproximar-se da eliminação.
+
+O objetivo final é sobreviver até ser o último jogador com cartas no arsenal.
+
+### Configuração inicial
+
+- O jogo deve iniciar com **4 jogadores individuais**.
+- A arquitetura não deve ficar presa a quatro jogadores.
+- Deve permitir configurar diferentes quantidades de participantes, incluindo 2, 3, 4, 5, 6, 8 e 10 jogadores.
+- Não implementar equipas nesta versão.
+- Cada jogador tem o seu próprio arsenal.
+- Cada jogador participa individualmente e é classificado individualmente.
+
+A lógica não pode depender de posições fixas de quatro jogadores. Deve funcionar com uma quantidade variável de participantes.
+
+# 2. O baralho
+
+Utilizar um baralho tradicional de 52 cartas, sem jokers.
+
+Existem quatro famílias:
+
+- Copas (♥)
+- Ouros (♦)
+- Paus (♣)
+- Espadas (♠)
+
+Cada família contém:
+
+- 2, 3, 4, 5, 6, 7, 8, 9 e 10;
+- Valete (J);
+- Dama (Q);
+- Rei (K);
+- Ás (A).
+
+Cada carta deve possuir uma identidade única no sistema.
+
+Uma carta não pode:
+
+- Ser duplicada.
+- Pertencer simultaneamente a dois arsenais.
+- Desaparecer durante uma transição.
+- Ser utilizada por dois jogadores na mesma operação.
+- Ser alterada de família ou valor.
+
+Implementa um sistema de controlo da localização de cada carta: baralho, mesa, arsenal de um jogador, cartas em confronto, cartas em disputa ou outra localização temporária necessária.
+
+O sistema deve conseguir verificar, em qualquer momento, que todas as 52 cartas continuam contabilizadas.
+
+# 3. FASE I — CONQUISTA DE PARES
+
+## 3.1. Preparação
+
+O baralho é baralhado aleatoriamente.
+
+As 52 cartas são distribuídas sobre a mesa, todas inicialmente viradas para baixo.
+
+Os jogadores recebem uma ordem de participação.
+
+Cada jogador tem a sua vez de procurar pares.
+
+## 3.2. O que constitui um par?
+
+Um par é formado por duas cartas da mesma família.
+
+**Não precisam de ter o mesmo número ou letra.**
+
+Exemplos de pares válidos:
+
+- 5♥ + K♥
+- 2♠ + 10♠
+- A♦ + 7♦
+
+Exemplos de combinações inválidas:
+
+- 5♥ + 5♠
+- K♣ + K♦
+- 7♦ + 7♠
+
+O critério é exclusivamente a família.
+
+## 3.3. Funcionamento de uma jogada
+
+Durante a sua vez, o jogador revela cartas da mesa.
+
+Pode utilizar cartas que já estejam visíveis, incluindo cartas reveladas por participantes anteriores.
+
+Quando escolhe uma carta, ela fica definitivamente virada para cima.
+
+**Uma carta revelada nunca volta a ficar virada para baixo durante esta fase.**
+
+O jogador procura formar um par com duas cartas da mesma família.
+
+### Se encontrar um par:
+
+1. As duas cartas são removidas da mesa.
+2. São adicionadas ao arsenal privado do jogador.
+3. O jogador continua a sua vez.
+4. Pode procurar outro par, utilizando cartas já visíveis ou revelando novas cartas.
+
+O jogador continua enquanto conseguir formar pares.
+
+### Se não encontrar um par:
+
+1. A jogada termina.
+2. As cartas reveladas permanecem visíveis.
+3. A vez passa ao jogador seguinte.
+
+Não existe qualquer penalização adicional por falhar.
+
+A penalização estratégica é a informação que o jogador deixa disponível para os adversários.
+
+## 3.4. Memória e informação pública
+
+A memória é uma das mecânicas fundamentais.
+
+Todos os jogadores podem observar as cartas reveladas.
+
+Um jogador que falha deixa informações úteis para os seguintes.
+
+Por exemplo:
+
+Se o primeiro jogador revelar duas cartas de Copas e falhar, ambas continuam visíveis.
+
+O segundo jogador pode utilizar essas cartas para procurar um par de Copas sem precisar de descobrir novamente a família.
+
+O sistema deve preservar esta informação de forma clara e permanente durante a fase.
+
+Não esconder cartas já reveladas.
+
+Não permitir que jogadores alterem o estado das cartas para obter vantagem.
+
+# 4. LEVA QUEM PUDER
+
+Esta mecânica resolve a situação em que restam poucas cartas na mesa.
+
+É importante compreender que a quantidade de cartas, por si só, não ativa automaticamente a recolha.
+
+O momento da ativação depende da situação do jogador cuja vez está a decorrer.
+
+## 4.1. Limite de ativação
+
+Quando restarem **8 ou menos cartas na mesa**, a mecânica pode ser ativada.
+
+Existem duas condições de ativação.
+
+### Condição A — Falha durante uma jogada
+
+Se o jogador estiver a tentar formar um par e falhar enquanto restarem oito ou menos cartas, inicia-se imediatamente o LEVA QUEM PUDER.
+
+Se conseguir formar um par, continua a jogar normalmente.
+
+Portanto, não basta a mesa ter oito cartas: é necessário que o jogador falhe durante a sua vez.
+
+### Condição B — Proposta de acordo
+
+O jogador cuja vez está a decorrer pode decidir não continuar a procurar pares.
+
+Pode propor um acordo para entregar todas as cartas restantes a um jogador que ainda não tenha conquistado cartas.
+
+O acordo exige unanimidade.
+
+- O jogador que propõe também precisa de aceitar.
+- Todos os outros jogadores precisam de aceitar.
+- Não existe decisão por maioria.
+- Se todos aceitarem, todas as cartas restantes são entregues ao jogador escolhido.
+- O jogador que recebe as cartas continua a participar na fase GUERRA!.
+- Não é eliminado nem desqualificado por ter recebido as cartas através do acordo.
+
+Se pelo menos um jogador recusar, o acordo falha e inicia-se imediatamente o LEVA QUEM PUDER.
+
+## 4.2. Funcionamento da recolha
+
+Quando a recolha é ativada:
+
+- Todos os jogadores podem participar.
+- Todos podem tentar recolher cartas.
+- Não é necessário formar pares.
+- Cada jogador pode recolher o máximo de cartas que conseguir.
+- A rapidez é fundamental.
+
+A recolha deve funcionar como uma ação simultânea.
+
+Na implementação digital, não pode existir duplicação de cartas se dois jogadores tentarem apanhar a mesma carta ao mesmo tempo.
+
+Utiliza operações atómicas de atribuição: uma carta só pode ser conquistada por um jogador.
+
+## 4.3. Restrições
+
+Não existe doação livre de cartas entre jogadores.
+
+Um jogador não pode simplesmente decidir oferecer cartas do seu arsenal a outro participante.
+
+A transferência prevista nesta fase é exclusivamente a transferência coletiva resultante do acordo unânime descrito acima.
+
+Não inventar sistemas de doação voluntária.
+
+# 5. Vitória imediata na primeira fase
+
+A fase de conquista de pares não serve apenas para preparar a GUERRA!.
+
+Existe a possibilidade de um jogador vencer o jogo ainda nesta fase, através da conquista de todos os pares.
+
+Esta possibilidade deve ser preservada como uma condição especial de vitória.
+
+Não transformar a fase de pares numa simples preparação obrigatória da segunda fase.
+
+**Atenção a um detalhe matemático:** como existem 13 cartas por família, não é possível formar pares com todas as cartas de uma família. Com o baralho de 52 cartas, a formação normal de pares deixa quatro cartas sem par, uma de cada família.
+
+Não alterar o baralho para eliminar esta particularidade.
+
+Não inventar cartas adicionais.
+
+A condição exata de vitória imediata deve ser implementada sem pressupor que as quatro cartas sem par desaparecem magicamente. Se a regra exigir uma decisão adicional sobre como considerar essas cartas, apresentar essa questão antes de fechar a implementação.
+
+# 6. OS ARSENAIS — UMA DAS REGRAS MAIS IMPORTANTES
+
+Cada jogador possui um arsenal privado.
+
+As cartas conquistadas na primeira fase são colocadas numa pilha individual.
+
+A ordem de entrada das cartas é fundamental.
+
+## 6.1. Ordem das cartas
+
+As cartas são empilhadas de baixo para cima.
+
+- As cartas conquistadas primeiro ficam no fundo.
+- As cartas conquistadas posteriormente são colocadas por cima.
+- As cartas mais recentes ficam no topo.
+
+Durante a fase GUERRA!, o jogador utiliza sempre a carta mais antiga, ou seja, a carta que está no fundo do arsenal.
+
+**Nunca pode escolher livremente uma carta.**
+
+## 6.2. Informação oculta
+
+O jogador não pode:
+
+- Consultar o próprio arsenal.
+- Espreitar as cartas que ainda possui.
+- Escolher uma carta específica.
+- Retirar cartas do meio da pilha.
+- Alterar a ordem das cartas.
+- Reorganizar o arsenal para obter vantagem.
+
+O jogador só pode retirar a carta permitida pela regra: a mais antiga, situada no fundo.
+
+Este princípio é fundamental para a estratégia.
+
+O jogador precisa de memorizar o que conquistou, observar as cartas utilizadas e calcular probabilidades sem conhecer a totalidade do próprio arsenal.
+
+## 6.3. Entrada de cartas conquistadas
+
+Todas as cartas recebidas através de uma vitória, transferência válida ou outra operação autorizada são adicionadas ao topo do arsenal.
+
+Nunca ao fundo.
+
+Não permitir que um jogador escolha onde inserir as cartas.
+
+# 7. FASE II — GUERRA!
+
+Depois de concluída a primeira fase, inicia-se GUERRA!.
+
+A partir deste momento, os jogadores começam a disputar os seus arsenais.
+
+## 7.1. Funcionamento normal de uma ronda
+
+Cada jogador retira a carta mais antiga do seu arsenal e coloca-a virada para cima na mesa.
+
+Todos os participantes fazem o mesmo.
+
+Quando todos tiverem apresentado a sua carta, compara-se a força das cartas.
+
+O jogador com a carta mais poderosa vence a ronda e recebe todas as cartas que foram jogadas.
+
+As cartas conquistadas são colocadas no topo do seu arsenal.
+
+As cartas não podem ser colocadas no fundo.
+
+## 7.2. Hierarquia das cartas
+
+A hierarquia normal é:
+
+2, 3, 4, 5, 6, 8, 9, 10, J, Q, K.
+
+Os valores das figuras são:
+
+| Carta      | Valor |
+| ---------- | ----- |
+| J — Valete | 11    |
+| Q — Dama   | 12    |
+| K — Rei    | 13    |
+
+Existem duas exceções absolutas:
+
+1. Ás (A): a carta mais poderosa.
+2. Sete (7): a segunda carta mais poderosa.
+
+Portanto:
+
+**Ás > 7 > todas as restantes cartas.**
+
+Nenhuma soma, combinação ou bónus de família pode ultrapassar esta hierarquia.
+
+O Ás continua acima do 7.
+
+O 7 continua acima de todas as outras cartas.
+
+Não inventar uma hierarquia de famílias para resolver confrontos normais.
+
+# 8. A MECÂNICA DE GUERRA
+
+A guerra é o principal acontecimento especial da segunda fase.
+
+Deve ter impacto e importância. Não deve ser ativada desnecessariamente.
+
+## 8.1. Quando existe guerra?
+
+A guerra acontece quando dois ou mais jogadores apresentam cartas de igual valor e essas cartas representam a maior força apresentada na ronda.
+
+Exemplos:
+
+- A apresenta 7 e B apresenta 7: guerra entre A e B.
+- A, B e C apresentam K: guerra tripla, desde que K seja a maior carta da ronda.
+- Quatro jogadores apresentam Ás: guerra global.
+
+As famílias não precisam de ser iguais.
+
+A guerra depende do valor da carta, não do naipe.
+
+## 8.2. Quando não existe guerra?
+
+Se um jogador apresentar uma carta superior à dos restantes, vence imediatamente a ronda.
+
+Exemplo:
+
+- A apresenta 5.
+- B apresenta 5.
+- C apresenta K.
+- D apresenta 3.
+
+C vence e recebe todas as cartas da ronda.
+
+Não existe guerra entre A e B, porque não apresentaram a maior carta.
+
+Outro exemplo:
+
+- A apresenta Ás.
+- B apresenta 10.
+- C apresenta 10.
+- D apresenta 7.
+
+A vence imediatamente.
+
+Não há guerra entre B e C.
+
+**Não criar uma mecânica chamada Guerra Quebrada, Guerra Interrompida ou qualquer outra variante semelhante.**
+
+A lógica é simples: o jogador com a maior carta vence a ronda. A guerra só existe quando existe empate na maior carta.
+
+## 8.3. Quantos jogadores podem participar?
+
+A guerra pode envolver:
+
+- Dois jogadores.
+- Três jogadores.
+- Quatro jogadores.
+- Mais participantes, caso a configuração do jogo tenha mais jogadores.
+
+Nunca existe guerra com apenas um participante.
+
+Só participam no ritual os jogadores empatados na maior carta.
+
+Os restantes jogadores não participam no ritual, mas as suas cartas continuam a fazer parte do prémio da ronda.
+
+Esta distinção é essencial.
+
+# 9. O RITUAL DA GUERRA
+
+Quando uma guerra é ativada, os jogadores empatados devem resolver o confronto.
+
+Cada participante utiliza duas cartas retiradas do fundo do seu arsenal:
+
+1. Uma carta escondida, colocada virada para baixo.
+2. Uma carta visível, colocada virada para cima.
+
+A carta escondida não pode ser consultada pelo próprio jogador.
+
+A carta visível pode ser observada por todos.
+
+Todos os participantes da guerra executam a mesma operação.
+
+## 9.1. Primeira comparação
+
+Comparam-se primeiro as cartas visíveis.
+
+Se existir um vencedor claro, esse jogador vence a guerra.
+
+As cartas escondidas permanecem escondidas.
+
+Não devem ser reveladas automaticamente.
+
+A informação escondida existe precisamente para preservar a incerteza.
+
+## 9.2. Quando revelar as cartas escondidas?
+
+As cartas escondidas são reveladas quando existe empate ou uma situação que exige desempate.
+
+Depois de reveladas, passam a ser consideradas na avaliação da combinação.
+
+É aqui que entra a mecânica de soma e vantagem de família.
+
+# 10. SISTEMA DE PONTUAÇÃO DO RITUAL
+
+Esta mecânica deve ser implementada com rigor.
+
+As duas cartas utilizadas no ritual representam uma combinação.
+
+A carta visível e a carta escondida são avaliadas em conjunto quando o desempate exige a sua revelação.
+
+## 10.1. Valores numéricos
+
+Utilizar os seguintes valores:
+
+| Carta  | Valor            |
+| ------ | ---------------- |
+| 2 a 10 | O próprio número |
+| J      | 11               |
+| Q      | 12               |
+| K      | 13               |
+
+## 10.2. Bónus de família
+
+Se as duas cartas do mesmo jogador pertencerem à mesma família, recebem um bónus de **+8 pontos**.
+
+A fórmula é:
+
+**Pontuação final = valor da carta visível + valor da carta escondida + 8, quando forem da mesma família.**
+
+Se forem de famílias diferentes, não existe bónus.
+
+Exemplos:
+
+| Combinação | Pontuação |
+| ---------- | --------- |
+| 5♥ + 6♥    | 19        |
+| 5♥ + 2♥    | 15        |
+| 5♥ + K♣    | 18        |
+| 5♠ + 8♦    | 13        |
+| J♦ + Q♦    | 31        |
+
+O bónus é sempre de oito pontos, independentemente da família.
+
+Não criar bónus diferentes para Copas, Ouros, Paus ou Espadas.
+
+## 10.3. Exemplo de confronto
+
+Jogador A:
+
+- 5 de Copas visível.
+- 6 de Copas escondido.
+- Soma: 11.
+- Bónus de família: +8.
+- Resultado: 19.
+
+Jogador B:
+
+- 5 de Copas visível.
+- Rei de Paus escondido.
+- Soma: 18.
+- Sem bónus de família.
+- Resultado: 18.
+
+O jogador A vence com 19 contra 18.
+
+Agora, se B tivesse um Rei e A tivesse 5 + 2 da mesma família:
+
+- A: 5 + 2 + 8 = 15.
+- B: 5 + 13 = 18.
+
+B vence.
+
+O bónus de família oferece vantagem, mas não garante vitória.
+
+## 10.4. Exceção absoluta do Ás e do 7
+
+O Ás e o 7 mantêm a hierarquia absoluta.
+
+- Ás vence 7.
+- 7 vence todas as cartas normais.
+- O bónus de família não pode ultrapassar o Ás.
+- O bónus de família não pode ultrapassar o 7.
+- Uma soma elevada de cartas normais não pode ultrapassar estas duas cartas.
+
+Não permitir que a fórmula matemática destrua a hierarquia tradicional especial destas cartas.
+
+Se houver situações em que o Ás ou o 7 apareçam nas cartas escondidas e a comparação das combinações não seja inequívoca, preservar esta prioridade e sinalizar a situação para validação, em vez de criar uma regra arbitrária.
+
+# 11. PROLONGAMENTO DA GUERRA
+
+Se, depois da revelação das cartas escondidas e da comparação das combinações, os participantes continuarem empatados, a guerra continua.
+
+Este processo chama-se simplesmente **prolongamento da guerra**.
+
+Não é uma nova ronda independente.
+
+Não cria um prémio separado.
+
+Não reinicia o confronto original.
+
+É a continuação da mesma guerra.
+
+Cada participante ainda empatado retira novamente:
+
+- Uma carta escondida.
+- Uma carta visível.
+
+Repete-se o ritual até existir um vencedor.
+
+As cartas utilizadas nas fases anteriores do ritual permanecem associadas ao confronto original.
+
+O vencedor final recebe todas as cartas envolvidas.
+
+A implementação deve preservar o histórico completo do confronto, incluindo os prolongamentos.
+
+# 12. QUANDO UM JOGADOR TEM POUCAS CARTAS DURANTE A GUERRA
+
+Não eliminar automaticamente um jogador por não possuir duas cartas para completar o ritual.
+
+Exemplo:
+
+Um jogador tem apenas uma carta no arsenal.
+
+O ritual pede duas cartas.
+
+Esse jogador pode utilizar a única carta que lhe resta.
+
+A sua participação continua válida.
+
+Não se deve assumir que ele perdeu automaticamente.
+
+A comparação deve continuar a respeitar a hierarquia das cartas, a informação oculta e as regras do ritual.
+
+Se um jogador não possuir cartas suficientes para continuar um prolongamento, deve perder o confronto e submeter-se ao resultado do adversário vencedor.
+
+A sua última carta disponível deve ser considerada segundo as regras de revelação e comparação aplicáveis, sem permitir que o sistema invente cartas ou simule cartas inexistentes.
+
+# 13. PRÉMIO DA GUERRA E CONQUISTA DE CARTAS
+
+O vencedor da guerra recebe:
+
+- Todas as cartas apresentadas na ronda original.
+- As cartas utilizadas no ritual.
+- As cartas utilizadas nos prolongamentos.
+
+Isto inclui as cartas dos jogadores que não participaram na guerra.
+
+Exemplo:
+
+Existem quatro jogadores.
+
+A e B entram em guerra.
+
+C e D não participam no ritual.
+
+A vence a guerra.
+
+A recebe todas as cartas da ronda, incluindo as cartas de C e D.
+
+A guerra não exclui as cartas dos participantes que não estavam empatados.
+
+## 13.1. Direito de exigir cartas aos adversários
+
+Depois de vencer a guerra, o vencedor pode exigir duas cartas de cada adversário contra quem efetivamente guerreou.
+
+Não pode exigir cartas de todos os participantes da ronda.
+
+A exigência é feita apenas aos adversários que participaram diretamente no confronto.
+
+O vencedor pode escolher:
+
+- Duas cartas do topo do arsenal adversário.
+- Duas cartas do fundo do arsenal adversário.
+- Uma carta do topo e uma carta do fundo.
+
+Não pode pedir uma carta específica que tenha visto anteriormente.
+
+Não pode retirar cartas do meio da pilha.
+
+Não pode escolher uma carta pela sua identidade.
+
+A escolha é limitada à posição das cartas.
+
+As cartas obtidas desta forma são adicionadas ao topo do arsenal do vencedor.
+
+**Esta exigência acontece uma única vez por guerra completa, não uma vez por prolongamento.**
+
+# 14. ELIMINAÇÃO E VITÓRIA FINAL
+
+GUERRA! é um jogo de sobrevivência.
+
+O jogador cujo arsenal chega primeiro a zero é o primeiro eliminado e ocupa a última posição.
+
+O jogador seguinte a ficar sem cartas ocupa a penúltima posição.
+
+O processo continua até restar apenas um jogador com cartas.
+
+Esse jogador é o vencedor.
+
+Não confundir:
+
+- Vencer uma ronda.
+- Vencer uma guerra.
+- Vencer o jogo.
+
+Vencer uma ronda ou uma guerra permite conquistar cartas.
+
+Vencer o jogo significa sobreviver até ao final.
+
+A classificação final deve respeitar a ordem real de eliminação.
+
+Não eliminar um jogador apenas porque perdeu uma guerra. A eliminação acontece quando o arsenal fica sem cartas.
+
+# 15. REQUISITOS DE PROGRAMAÇÃO
+
+A implementação deve ser construída como um sistema de regras, não como uma sequência de animações que simula um jogo.
+
+Quero uma arquitetura clara, modular e testável.
+
+## 15.1. Modelo de dados
+
+Criar entidades bem definidas para:
+
+- Card.
+- Suit.
+- Rank.
+- Player.
+- Arsenal.
+- TableCard.
+- Round.
+- War.
+- WarParticipant.
+- WarRitual.
+- WarContinuation.
+- GameState.
+
+Cada carta deve ter um identificador único e um estado de localização.
+
+## 15.2. Gestão dos arsenais
+
+A estrutura de dados deve respeitar rigorosamente:
+
+- Fundo = cartas mais antigas.
+- Topo = cartas mais recentes.
+- Retirada normal = fundo.
+- Cartas conquistadas = topo.
+
+Implementar operações explícitas, por exemplo:
+
+- `drawOldest()`
+- `addToTop()`
+- `takeFromTop()`
+- `takeFromBottom()`
+
+Não utilizar operações que permitam retirar cartas arbitrárias do meio do arsenal.
+
+## 15.3. Máquina de estados
+
+O jogo deve ter estados explícitos.
+
+Exemplo de estrutura:
+
+- `SETUP`
+- `PAIR_PHASE`
+- `PAIR_TURN`
+- `PAIR_MATCH_FOUND`
+- `PAIR_MISS`
+- `AGREEMENT_PROPOSAL`
+- `TAKE_WHAT_YOU_CAN`
+- `PHASE_TRANSITION`
+- `WAR_ROUND`
+- `WAR_RITUAL`
+- `WAR_REVEAL`
+- `WAR_EXTENSION`
+- `WAR_REWARD`
+- `ELIMINATION`
+- `GAME_OVER`
+
+Os estados são uma referência arquitetural, não uma autorização para inventar regras.
+
+Cada transição deve ter condições de entrada e saída verificáveis.
+
+Não permitir que o utilizador execute ações que não sejam válidas no estado atual.
+
+## 15.4. Motor de regras separado da interface
+
+A lógica do jogo deve existir independentemente da interface gráfica.
+
+A interface não deve decidir quem ganhou uma ronda.
+
+A interface não deve calcular pontuações.
+
+A interface não deve atribuir cartas diretamente.
+
+Todas as decisões devem passar pelo motor de regras.
+
+Isto permitirá testar o jogo sem depender de animações, cliques ou elementos visuais.
+
+## 15.5. Operações atómicas
+
+É particularmente importante garantir que:
+
+- Uma carta não pode ser recolhida por dois jogadores.
+- Uma carta não pode ser retirada duas vezes.
+- Uma carta não pode ser duplicada ao transferir arsenais.
+- Uma guerra não pode ser resolvida duas vezes.
+- Uma carta não pode desaparecer durante uma transição.
+- Uma carta não pode ser colocada no fundo quando deveria entrar no topo.
+
+Implementar validações de invariantes após operações importantes.
+
+# 16. INTERFACE E EXPERIÊNCIA DE JOGO
+
+A interface deve transmitir a sensação de um jogo de cartas físico, mas com clareza digital.
+
+Quero uma experiência visual agradável, elegante, expressiva e intuitiva.
+
+Não quero uma interface genérica que pareça apenas uma tabela de dados.
+
+## 16.1. Mesa de jogo
+
+A mesa deve ser o centro da experiência.
+
+As cartas precisam de ter uma apresentação visual clara, com:
+
+- Símbolo da família.
+- Valor.
+- Identificação visual suficiente para distinguir cada carta.
+- Animações de revelação.
+- Animações de recolha.
+- Indicação de cartas conquistadas.
+
+Durante a fase de pares, as cartas devem ser espalhadas sobre a mesa de forma organizada, mantendo a possibilidade de observar todas as cartas reveladas.
+
+Durante a fase GUERRA!, cada jogador deve ter uma zona visual própria.
+
+## 16.2. Arsenais
+
+Os arsenais devem ser representados visualmente como pilhas de cartas.
+
+O jogador deve conseguir perceber quantas cartas possui, mas não deve conseguir ver a identidade das cartas escondidas.
+
+A interface não pode revelar acidentalmente a ordem ou a identidade das cartas privadas.
+
+## 16.3. Guerra
+
+Quando uma guerra começar, a interface deve dar-lhe importância.
+
+O ritual precisa de ser visualmente distinto de uma ronda normal.
+
+As cartas escondidas devem permanecer ocultas até ao momento permitido.
+
+As cartas visíveis devem ser comparadas de forma clara.
+
+Quando houver prolongamento, a interface deve comunicar que o mesmo confronto continua.
+
+Não revelar informações privadas através de animações, efeitos, pré-visualizações ou mensagens de depuração.
+
+## 16.4. Feedback
+
+Cada ação deve apresentar feedback compreensível:
+
+- Carta revelada.
+- Par encontrado.
+- Tentativa falhada.
+- Acordo proposto.
+- Acordo aceite ou recusado.
+- LEVA QUEM PUDER ativado.
+- Ronda vencida.
+- Guerra iniciada.
+- Cartas escondidas reveladas.
+- Prolongamento.
+- Guerra resolvida.
+- Jogador eliminado.
+- Vencedor final.
+
+A interface deve explicar o motivo de cada resultado.
+
+# 17. TESTES E VERIFICAÇÃO
+
+Não quero que declares uma mecânica concluída apenas porque existe código relacionado com ela.
+
+Quero testes reais.
+
+Cada regra deve ter testes próprios.
+
+## 17.1. Testes do baralho
+
+Verificar:
+
+- Existem exatamente 52 cartas.
+- Existem quatro famílias.
+- Cada família tem 13 cartas.
+- Não existem identificadores repetidos.
+- Todas as cartas estão sempre contabilizadas.
+
+## 17.2. Testes da fase de pares
+
+Testar:
+
+- Par de mesma família com valores diferentes.
+- Cartas de mesmo valor e famílias diferentes.
+- Utilização de cartas já reveladas.
+- Continuação após encontrar um par.
+- Passagem de vez após falhar.
+- Permanência das cartas reveladas.
+- Ativação correta do LEVA QUEM PUDER.
+- Acordo unânime.
+- Recusa de um único participante.
+- Recolha simultânea sem duplicação.
+
+## 17.3. Testes dos arsenais
+
+Verificar:
+
+- Primeira carta conquistada permanece no fundo.
+- Novas cartas entram no topo.
+- Retirada ocorre sempre pelo fundo.
+- Cartas conquistadas em guerra entram no topo.
+- Não é possível espreitar o arsenal.
+- Não é possível alterar a ordem.
+- Não é possível retirar cartas arbitrárias.
+
+## 17.4. Testes da GUERRA!
+
+Testar:
+
+- Vitória com carta superior única.
+- Empate na maior carta.
+- Guerra entre dois jogadores.
+- Guerra tripla.
+- Guerra com todos os participantes.
+- Empates em cartas inferiores que não ativam guerra.
+- Ás acima do 7.
+- 7 acima das cartas normais.
+- Nenhum bónus ultrapassa a hierarquia absoluta.
+
+## 17.5. Testes do ritual
+
+Testar:
+
+- Carta visível única e superior.
+- Cartas visíveis empatadas.
+- Revelação das cartas escondidas.
+- Bónus de +8 para cartas da mesma família.
+- Ausência de bónus para famílias diferentes.
+- Comparação das somas.
+- Ás e 7.
+- Novo empate.
+- Prolongamento da guerra.
+- Participante com apenas uma carta.
+- Participante sem cartas suficientes para continuar.
+
+## 17.6. Testes de sobrevivência
+
+Testar:
+
+- Eliminação do primeiro jogador.
+- Classificação pela ordem de eliminação.
+- Vitória do último jogador com arsenal.
+- Transferência correta das cartas.
+- Ausência de cartas perdidas.
+- Funcionamento com quantidades variáveis de participantes.
+
+## 17.7. Testes adversariais
+
+Quero que procures deliberadamente situações capazes de quebrar o sistema.
+
+Exemplos:
+
+- Dois jogadores tentam recolher a mesma carta.
+- Um jogador tenta retirar uma carta duas vezes.
+- Um jogador tenta jogar fora da sua vez.
+- Uma guerra tenta ser resolvida sem todos os participantes.
+- Uma carta escondida é revelada prematuramente.
+- Um jogador fica sem cartas durante um prolongamento.
+- Um jogador tenta retirar uma carta do meio do arsenal.
+- Uma transição acontece quando ainda existem cartas por resolver.
+
+Não basta testar o caminho ideal. Testa também os caminhos inesperados.
+
+# 18. INTEGRIDADE E QUALIDADE DA IMPLEMENTAÇÃO
+
+O jogo deve ser funcional de ponta a ponta.
+
+Não criar botões decorativos sem comportamento.
+
+Não simular operações que deveriam ser reais.
+
+Não esconder erros de lógica com animações.
+
+Não utilizar resultados fixos para fingir que o motor está completo.
+
+Não declarar que os testes passaram sem executar os testes.
+
+Se uma regra ainda estiver por decidir, identificá-la claramente.
+
+Quero uma separação clara entre:
+
+- Regras confirmadas.
+- Regras implementadas.
+- Regras testadas.
+- Questões ainda por esclarecer.
+
+A qualidade do sistema deve ser demonstrada através de testes reproduzíveis, não apenas de relatórios otimistas.
+
+# 19. DIRETRIZES FINAIS
+
+A tua prioridade é compreender e implementar corretamente GUERRA!.
+
+Não transformes o jogo num jogo de batalha tradicional.
+
+Não simplifiques as regras por conveniência.
+
+Não elimines a importância da memória na primeira fase.
+
+Não reveles cartas privadas.
+
+Não alteres a ordem dos arsenais.
+
+Não inventes novas formas de doação.
+
+Não cries uma mecânica de Guerra Quebrada.
+
+Não faças com que qualquer empate entre jogadores provoque guerra: o empate relevante é o da maior carta da ronda.
+
+Não permitas que a soma ou o bónus de família ultrapassem o Ás e o 7.
+
+Não introduzas personagens, história, diálogos, bebidas, penalizações narrativas ou sistemas de progressão de personagens nesta etapa. Esses elementos serão trabalhados separadamente.
+
+Quero que concentres o desenvolvimento na experiência central de cartas, na precisão matemática, na gestão dos arsenais, na informação oculta e na sobrevivência.
+
+**O resultado deve ser um verdadeiro jogo de cartas digital, não um protótipo visual que apenas parece funcionar.**
+
+Antes de considerar o trabalho concluído, demonstra que as regras estão implementadas e que os casos importantes foram efetivamente testados.
+
+**Uma observação importante:** deixei uma questão da primeira fase explicitamente assinalada para o agente não inventar uma solução: a vitória imediata por conquistar todos os pares, considerando que o baralho deixa quatro cartas sem par. Também sinalizei a situação do Ás e do 7 quando aparecem nas cartas escondidas do ritual, porque a hierarquia absoluta está confirmada, mas a forma exata de a aplicar dentro da soma precisa de ser consistente.
+
+É preferível o agente identificar essas duas situações do que escrever código com uma interpretação errada e depois termos de desmontar o motor.
+```
+
+
+
+ 
+
+na verdade o nome do jogo é Wee Need War
+
+mas o jogo que eles estao jogando se chama Guerra entendes é tipo gta e dentro de gta jogas sei la outro jogo entendes
+
+
+
+caso ao encontrar pares sobre cartas podes ser rapido e recolhelas ou sugerir votação para doar no mais fraco
